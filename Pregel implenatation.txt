@@ -1,0 +1,27 @@
+from langgraph.pregel import Pregel, NodeBuilder
+from langgraph.channels import LastValue
+
+node = (
+    NodeBuilder()
+    .subscribe_only("input")
+    .do(lambda value: value * 2)
+    .write_to("output")
+)
+
+app = Pregel(
+    nodes={
+        "double": node
+    },
+    channels={
+        "input": LastValue(int),
+        "output": LastValue(int)
+    },
+    input_channels=["input"],
+    output_channels=["output"]
+)
+
+result = app.invoke({
+    "input": 10
+})
+
+print(result)
